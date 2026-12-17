@@ -107,3 +107,11 @@ export class MeuServico {
 ## Contratos Relacionados
 
 - `IPadraoMsgNestjs`: Interface que define o formato padrão das mensagens do sistema
+
+## salvarComConfirmacaoRoteamento
+
+Use `salvarComConfirmacaoRoteamento(mensagem: IPadraoMsgNestjs): Promise<void>` para aguardar confirmação em `amq.direct` com a chave `rastreador.mensagem`. O canal gerenciado deve usar confirmações de publicação, padrão do módulo. Cada envio usa `mandatory` e um `messageId` próprio. O corpo JSON permanece igual ao de `salvar`.
+
+Quando nenhuma fila recebe a publicação, o método rejeita com `ErroRoteamentoRabbitMq`, exportado pelo pacote, com `codigo` igual a `NO_ROUTE`, `exchange` e `routingKey`. O chamador deve preservar a pendência e tentar novamente após corrigir o roteamento. Falhas do canal também rejeitam a promessa. A indicação de controle de fluxo do canal não invalida uma confirmação.
+
+O sucesso indica roteamento para pelo menos uma fila. A confirmação não identifica a fila nem garante consumo ou persistência no destino. O método não declara filas. Os métodos anteriores mantêm seus contratos.
